@@ -3,3 +3,6 @@
 .vercel
 node_modules/
 .DS_Store
+
+# Local env imports (never commit secrets)
+env-import.txt
