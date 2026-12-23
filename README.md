@@ -32,20 +32,20 @@ If automatic email delivery is unavailable, the form falls back to the existing 
 
 1. Import this repository into Vercel. The form will be available at `/`.
 2. Create a free [Resend](https://resend.com) account.
-3. Add and verify your sending domain (for example `nitechspark.site`) in Resend → **Domains**, following the DNS records shown.
+3. Your sending domain is already verified in Resend: **`career.nitechspark.site`**. Use a sender on that domain, such as `NiteHire Careers <careers@career.nitechspark.site>`.
 4. Create an API key in Resend → **API Keys**.
 5. Add these environment variables in Vercel → Project → **Settings → Environment Variables**:
 
    | Variable | Value |
    | --- | --- |
    | `RESEND_API_KEY` | `re_...` from Resend |
-   | `MAIL_FROM` | `NiteHire Careers <careers@nitechspark.site>` |
+   | `MAIL_FROM` | `NiteHire Careers <careers@career.nitechspark.site>` |
    | `MAIL_TO` | Optional — defaults to both email addresses above |
    | `ALLOWED_ORIGIN` | Optional — only needed if the form is hosted on a different domain |
 
 6. Redeploy the project after adding the variables.
 
-> **Important:** `MAIL_FROM` must use a domain verified in Resend. Until a domain is verified, Resend test mode only allows sending to your own Resend account email, so the second recipient may not receive mail.
+> **Important:** `MAIL_FROM` must use the verified domain `career.nitechspark.site` (not `nitechspark.site`), otherwise Resend rejects the email. Do not commit `.env` — it contains your API key and is already listed in `.gitignore`.
 
 ## Hosting the form somewhere else
 
