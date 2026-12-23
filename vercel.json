@@ -1,0 +1,8 @@
+{
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "/verification-data-validation-executive-form.html"
+    }
+  ]
+}

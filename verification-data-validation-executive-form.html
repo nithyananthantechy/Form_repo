@@ -408,6 +408,106 @@
   .hint { margin: 0 0 10px; color: var(--muted); font-size: 12.5px; line-height: 1.5; }
   input + .hint, select + .hint { margin: 8px 0 0; }
 
+  /* Resume upload */
+  .upload { position: relative; }
+  .upload-drop {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 17px 16px;
+    border: 1.5px dashed #334a67;
+    border-radius: 12px;
+    background: rgba(8, 17, 34, 0.5);
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .upload-drop:hover, .upload-drop.is-dragging {
+    border-color: var(--accent);
+    background: rgba(34, 211, 238, 0.06);
+  }
+  .upload:has(.upload-input:focus-visible) .upload-drop {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .upload-input, .upload-input:hover, .upload-input:focus {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    opacity: 0;
+    background: transparent;
+    box-shadow: none;
+    cursor: pointer;
+  }
+  .upload-icon {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border-radius: 11px;
+    border: 1px solid rgba(34, 211, 238, 0.25);
+    background: rgba(34, 211, 238, 0.08);
+    color: #67e8f9;
+  }
+  .upload-copy { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .upload-title { color: #e2e8f0; font-size: 13.5px; font-weight: 650; line-height: 1.4; }
+  .upload-hint { color: var(--muted); font-size: 12px; line-height: 1.45; }
+  .upload-selected {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border: 1px solid rgba(52, 211, 153, 0.36);
+    border-radius: 12px;
+    background: rgba(52, 211, 153, 0.07);
+  }
+  .file-badge {
+    flex: 0 0 auto;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: rgba(52, 211, 153, 0.13);
+    color: #6ee7b7;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .file-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+  .file-meta strong {
+    color: #e8eef7;
+    font-size: 13px;
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .file-meta span { color: var(--muted); font-size: 11.5px; line-height: 1.4; }
+  .file-remove {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: #cbd5e1;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+  }
+  .file-remove:hover { border-color: rgba(251, 113, 133, 0.5); background: rgba(251, 113, 133, 0.08); color: #fecdd3; }
+  .file-remove:focus-visible { outline: 2px solid #67e8f9; outline-offset: 2px; }
+  .field.has-error .upload-drop { border-color: rgba(251, 113, 133, 0.65); background: rgba(251, 113, 133, 0.035); }
+
   /* Inputs */
   input[type="text"], input[type="tel"], input[type="email"], input[type="url"], input[type="date"], select, textarea {
     width: 100%;
@@ -1001,6 +1101,30 @@
               </select>
               <p class="error" id="err-experience" data-error-for="experience"></p>
             </div>
+            <div class="field span-2">
+              <label for="resumeFile">Upload resume <span class="req" aria-hidden="true">*</span></label>
+              <div class="upload" id="resumeUpload">
+                <div class="upload-drop" id="resumeDrop">
+                  <input class="upload-input" type="file" id="resumeFile" name="resumeFile" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required aria-describedby="resume-upload-hint err-resumeFile">
+                  <span class="upload-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+                  </span>
+                  <span class="upload-copy">
+                    <span class="upload-title">Click to upload or drag and drop</span>
+                    <span class="upload-hint" id="resume-upload-hint">PDF, DOC, or DOCX · Maximum 2 MB</span>
+                  </span>
+                </div>
+                <div class="upload-selected" id="resumeSelected" hidden>
+                  <span class="file-badge" id="resumeFileBadge" aria-hidden="true">PDF</span>
+                  <span class="file-meta">
+                    <strong id="resumeFileName"></strong>
+                    <span id="resumeFileMeta"></span>
+                  </span>
+                  <button type="button" class="file-remove" id="removeResumeBtn">Remove</button>
+                </div>
+              </div>
+              <p class="error" id="err-resumeFile" data-error-for="resumeFile"></p>
+            </div>
           </div>
 
           <fieldset class="field">
@@ -1036,9 +1160,9 @@
               <input type="text" id="company" name="company" autocomplete="organization" placeholder="e.g. ABC Services">
             </div>
             <div class="field">
-              <label for="resumeUrl">Resume link <span class="optional">Optional</span></label>
-              <input type="url" id="resumeUrl" name="resumeUrl" inputmode="url" placeholder="https://drive.google.com/..." aria-describedby="resume-hint err-resumeUrl">
-              <p class="hint" id="resume-hint">Paste a public Google Drive or LinkedIn link.</p>
+              <label for="resumeUrl">LinkedIn or portfolio link <span class="optional">Optional</span></label>
+              <input type="url" id="resumeUrl" name="resumeUrl" inputmode="url" placeholder="https://linkedin.com/in/yourname" aria-describedby="resume-hint err-resumeUrl">
+              <p class="hint" id="resume-hint">Optional — share a LinkedIn profile or portfolio.</p>
               <p class="error" id="err-resumeUrl" data-error-for="resumeUrl"></p>
             </div>
             <div class="field span-2">
@@ -1067,7 +1191,7 @@
             </button>
             <button type="button" class="btn-reset" id="resetBtn">Clear form</button>
           </div>
-          <p class="form-note">Your details will only be used for this job application.</p>
+          <p class="form-note">Your details and resume will only be used for this job application.</p>
         </section>
 
       </form>
@@ -1106,16 +1230,18 @@
   'use strict';
 
   /* ------------------------------------------------------------------
-     Configuration — update these values if your details change.
-     endpoint: optional POST URL (Formspree, Netlify function, etc.).
-     Leave it blank to save locally and hand off via WhatsApp / Email.
+     Configuration
+     endpoint: serverless email API. The relative path below works when
+     the form and the /api function are deployed together on Vercel.
+     If the API is on another domain, use its full https:// URL here.
      ------------------------------------------------------------------ */
   const CONFIG = {
     role: 'Field Verification & Data Validation Executive',
-    endpoint: '',
+    endpoint: '/api/job-application',
     whatsappNumber: '916385576354',
     email: 'nithyananthan@nitechspark.site',
-    storageKey: 'nitehire_job_applications'
+    storageKey: 'nitehire_job_applications',
+    maxResumeBytes: 2 * 1024 * 1024
   };
 
   const form = document.getElementById('applicationForm');
@@ -1141,13 +1267,20 @@
   const emailBtn = document.getElementById('emailBtn');
   const downloadBtn = document.getElementById('downloadBtn');
   const newApplicationBtn = document.getElementById('newApplicationBtn');
+  const resumeInput = document.getElementById('resumeFile');
+  const resumeDrop = document.getElementById('resumeDrop');
+  const resumeSelected = document.getElementById('resumeSelected');
+  const resumeFileBadge = document.getElementById('resumeFileBadge');
+  const resumeFileNameEl = document.getElementById('resumeFileName');
+  const resumeFileMetaEl = document.getElementById('resumeFileMeta');
+  const removeResumeBtn = document.getElementById('removeResumeBtn');
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const requiredFields = [
     'fullName', 'phone', 'email', 'city', 'relocate', 'joiningDate',
     'personality', 'english', 'kannada', 'qualification', 'experience',
-    'fieldExperience', 'consent'
+    'resumeFile', 'fieldExperience', 'consent'
   ];
 
   const summaryFields = [
@@ -1162,10 +1295,12 @@
     ['kannada', 'Kannada'],
     ['qualification', 'Qualification'],
     ['experience', 'Experience'],
+    ['resumeFileName', 'Resume'],
     ['fieldExperience', 'Verification experience']
   ];
 
   let lastRecord = null;
+  let resumeFile = null;
 
   function localISODate(date = new Date()) {
     const tzOffset = date.getTimezoneOffset() * 60000;
@@ -1182,6 +1317,7 @@
     if (name === 'consent') {
       return form.elements.consent && form.elements.consent.checked ? 'Yes' : '';
     }
+    if (name === 'resumeFile') return resumeFile ? resumeFile.name : '';
     const radios = form.querySelectorAll(`input[type="radio"][name="${name}"]`);
     if (radios.length) {
       const checked = Array.from(radios).find(radio => radio.checked);
@@ -1191,15 +1327,33 @@
     return el ? String(el.value || '').trim() : '';
   }
 
+  function getResumeFileError(file) {
+    if (!file) return 'Please upload your resume (PDF, DOC, or DOCX, max 2 MB).';
+    if (!/\.(pdf|docx?)$/i.test(file.name || '')) return 'Please upload a PDF, DOC, or DOCX file.';
+    if (file.size <= 0) return 'The selected file is empty. Please choose another file.';
+    if (file.size > CONFIG.maxResumeBytes) return 'Resume must be 2 MB or smaller.';
+    return '';
+  }
+
+  function formatFileSize(bytes) {
+    if (!Number.isFinite(bytes)) return '';
+    if (bytes < 1024) return `${bytes} B`;
+    if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(bytes < 10240 ? 1 : 0)} KB`;
+    return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+  }
+
   function collectData() {
     const data = {};
     requiredFields.forEach(name => {
-      if (name !== 'consent') data[name] = getValue(name);
+      if (name !== 'consent' && name !== 'resumeFile') data[name] = getValue(name);
     });
     ['otherLanguages', 'company', 'resumeUrl', 'notes'].forEach(name => {
       data[name] = getValue(name);
     });
     data.consent = Boolean(form.elements.consent && form.elements.consent.checked);
+    data.resumeFileName = resumeFile ? resumeFile.name : '';
+    data.resumeFileType = resumeFile ? (resumeFile.type || '') : '';
+    data.resumeFileSize = resumeFile ? resumeFile.size : 0;
     return data;
   }
 
@@ -1249,8 +1403,12 @@
         return value ? '' : 'Please select your highest qualification.';
       case 'experience':
         return value ? '' : 'Please select your total work experience.';
+      case 'resumeFile':
+        return getResumeFileError(resumeFile);
       case 'fieldExperience':
         return value ? '' : 'Please tell us if you have verification or data validation experience.';
+      case 'consent':
+        return value === 'Yes' ? '' : 'Please confirm that the information is true and agree to be contacted.';
       case 'resumeUrl': {
         if (!value) return '';
         try {
@@ -1321,12 +1479,113 @@
   function handleLiveChange(event) {
     updateProgress();
     const name = event.target && event.target.name;
-    if (!name) return;
+    if (!name || name === 'resumeFile') return;
     const errorEl = form.querySelector(`[data-error-for="${name}"]`);
     if (!errorEl) return;
     if (errorEl.classList.contains('show') || name === 'relocate') {
       setError(name, validateField(name));
     }
+  }
+
+  function updateResumeUI() {
+    const hasFile = Boolean(resumeFile);
+    if (resumeDrop) resumeDrop.hidden = hasFile;
+    if (resumeSelected) resumeSelected.hidden = !hasFile;
+    if (!hasFile || !resumeFile) return;
+    const ext = (resumeFile.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 5);
+    if (resumeFileBadge) resumeFileBadge.textContent = ext;
+    if (resumeFileNameEl) resumeFileNameEl.textContent = resumeFile.name;
+    if (resumeFileMetaEl) resumeFileMetaEl.textContent = `${formatFileSize(resumeFile.size)} · Ready to upload`;
+  }
+
+  function setResumeFile(file) {
+    if (!file) {
+      resumeFile = null;
+      if (resumeInput) resumeInput.value = '';
+      updateResumeUI();
+      updateProgress();
+      return;
+    }
+    const message = getResumeFileError(file);
+    if (message) {
+      resumeFile = null;
+      if (resumeInput) resumeInput.value = '';
+      updateResumeUI();
+      setError('resumeFile', message);
+      updateProgress();
+      return;
+    }
+    resumeFile = file;
+    updateResumeUI();
+    setError('resumeFile', '');
+    updateProgress();
+  }
+
+  function clearResumeFile() {
+    resumeFile = null;
+    if (resumeInput) resumeInput.value = '';
+    updateResumeUI();
+    setError('resumeFile', '');
+    updateProgress();
+  }
+
+  if (resumeInput) {
+    resumeInput.addEventListener('change', () => {
+      setResumeFile(resumeInput.files && resumeInput.files[0]);
+    });
+  }
+
+  if (removeResumeBtn) {
+    removeResumeBtn.addEventListener('click', () => {
+      clearResumeFile();
+      if (resumeInput) resumeInput.focus();
+    });
+  }
+
+  if (resumeDrop) {
+    ['dragenter', 'dragover'].forEach(type => {
+      resumeDrop.addEventListener(type, event => {
+        event.preventDefault();
+        event.stopPropagation();
+        resumeDrop.classList.add('is-dragging');
+      });
+    });
+    ['dragleave', 'drop'].forEach(type => {
+      resumeDrop.addEventListener(type, event => {
+        event.preventDefault();
+        event.stopPropagation();
+        resumeDrop.classList.remove('is-dragging');
+      });
+    });
+    resumeDrop.addEventListener('drop', event => {
+      const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+      if (!file) return;
+      setResumeFile(file);
+      if (resumeFile && resumeInput && typeof DataTransfer !== 'undefined') {
+        try {
+          const transfer = new DataTransfer();
+          transfer.items.add(resumeFile);
+          resumeInput.files = transfer.files;
+        } catch (err) { /* File is still kept in memory. */ }
+      }
+    });
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const result = typeof reader.result === 'string' ? reader.result : '';
+        const comma = result.indexOf(',');
+        if (comma === -1) {
+          reject(new Error('Could not read the resume file.'));
+          return;
+        }
+        resolve(result.slice(comma + 1));
+      };
+      reader.onerror = () => reject(reader.error || new Error('Could not read the resume file.'));
+      reader.readAsDataURL(file);
+    });
   }
 
   form.addEventListener('input', handleLiveChange);
@@ -1401,19 +1660,21 @@
       `Kannada: ${record.kannada}`
     ];
     if (record.otherLanguages) lines.push(`Other languages: ${record.otherLanguages}`);
+    const resumeSize = record.resumeFileSize ? ` (${formatFileSize(record.resumeFileSize)})` : '';
     lines.push(
       `Highest qualification: ${record.qualification}`,
       `Total work experience: ${record.experience}`,
+      `Resume file: ${record.resumeFileName || 'Not attached'}${resumeSize}`,
       `Field verification / data validation experience: ${record.fieldExperience}`
     );
     if (record.company) lines.push(`Current / previous company: ${record.company}`);
-    if (record.resumeUrl) lines.push(`Resume link: ${record.resumeUrl}`);
+    if (record.resumeUrl) lines.push(`LinkedIn / portfolio: ${record.resumeUrl}`);
     if (record.notes) lines.push(`Additional notes: ${record.notes}`);
     lines.push('', `Submitted: ${formatDateTime(record.submittedAt)}`);
     return lines.join('\n');
   }
 
-  function showSuccess(record, { saved, sent }) {
+  function showSuccess(record, { saved, sent, sendFailed }) {
     lastRecord = record;
     formView.hidden = true;
     successPanel.hidden = false;
@@ -1442,7 +1703,7 @@
     if (sent) {
       successKicker.textContent = 'Application submitted';
       successTitle.textContent = `Thank you, ${firstName}!`;
-      successText.textContent = 'Your application has been sent to our hiring team. We will contact you if your profile matches this role.';
+      successText.textContent = 'Your application and resume have been emailed to our hiring team. We will contact you if your profile matches this role.';
       whatsappBtn.hidden = true;
       emailBtn.hidden = true;
       downloadBtn.hidden = false;
@@ -1452,17 +1713,25 @@
     } else {
       successKicker.textContent = 'Almost done';
       successTitle.textContent = `Application saved, ${firstName}`;
-      successText.textContent = saved
-        ? 'Your answers are saved on this device. Send them to our hiring team using WhatsApp or email so we can review your application.'
-        : 'Your answers are ready. Send them to our hiring team using WhatsApp or email so we can review your application.';
+      const manualNote = ' Send them using WhatsApp or email below, and remember to attach your resume file manually.';
+      if (sendFailed) {
+        successText.textContent = (saved
+          ? 'Your answers are saved on this device, but automatic email delivery did not complete.'
+          : 'Automatic email delivery did not complete.') + manualNote;
+        successFootnote.textContent = 'Automatic email could not be sent. Please use WhatsApp or Email below, or try again later.';
+      } else {
+        successText.textContent = (saved
+          ? 'Your answers are saved on this device. Send them to our hiring team using WhatsApp or email so we can review your application.'
+          : 'Your answers are ready. Send them to our hiring team using WhatsApp or email so we can review your application.') + manualNote;
+        successFootnote.textContent = saved
+          ? 'Saved on this device only — nothing is sent until you tap WhatsApp or Email.'
+          : 'Local saving is unavailable in this browser. Please send or download a copy before closing this page.';
+      }
       whatsappBtn.hidden = false;
       emailBtn.hidden = false;
       downloadBtn.hidden = false;
       whatsappBtn.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
       emailBtn.href = `mailto:${CONFIG.email}?subject=${encodeURIComponent(`Job Application - ${CONFIG.role} - ${record.fullName}`)}&body=${encodeURIComponent(message)}`;
-      successFootnote.textContent = saved
-        ? 'Saved on this device only — nothing is sent until you tap WhatsApp or Email.'
-        : 'Local saving is unavailable in this browser. Please send or download a copy before closing this page.';
     }
 
     scrollToElement(formCard, 'start');
@@ -1484,6 +1753,9 @@
 
   function resetForm() {
     form.reset();
+    resumeFile = null;
+    if (resumeInput) resumeInput.value = '';
+    updateResumeUI();
     clearErrors();
     lastRecord = null;
     if (joiningInput) joiningInput.min = localISODate();
@@ -1503,23 +1775,40 @@
     submitLabel.textContent = CONFIG.endpoint ? 'Submitting…' : 'Saving…';
 
     let sent = false;
+    let sendFailed = false;
     if (CONFIG.endpoint) {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 10000);
+      const timeoutId = setTimeout(() => controller.abort(), 20000);
       try {
+        if (!resumeFile) throw new Error('Resume file is missing.');
+        const resumeBase64 = await fileToBase64(resumeFile);
+        const payload = {
+          ...record,
+          resume: {
+            filename: resumeFile.name,
+            type: resumeFile.type || '',
+            size: resumeFile.size,
+            data: resumeBase64
+          }
+        };
         const response = await fetch(CONFIG.endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify(record),
+          body: JSON.stringify(payload),
           signal: controller.signal
         });
-        if (response.ok) {
+        const result = await response.json().catch(() => null);
+        if (response.ok && result && result.ok) {
           sent = true;
           record.status = 'sent';
           saveApplication(record);
+        } else {
+          sendFailed = true;
+          console.warn('Application email was not accepted by the server.', response.status, result && result.error);
         }
       } catch (err) {
-        console.warn('Could not reach the form endpoint. Falling back to WhatsApp / Email.', err);
+        sendFailed = true;
+        console.warn('Could not send the application email. Falling back to WhatsApp / Email.', err);
       } finally {
         clearTimeout(timeoutId);
       }
@@ -1528,7 +1817,7 @@
     submitBtn.disabled = false;
     resetBtn.disabled = false;
     submitLabel.textContent = 'Submit application';
-    showSuccess(record, { saved, sent });
+    showSuccess(record, { saved, sent, sendFailed });
   });
 
   resetBtn.addEventListener('click', () => {
